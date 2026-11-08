@@ -50,7 +50,6 @@ const App = () => {
 			setUsername("");
 			setPassword("");
 		} catch (error) {
-			notificationTimer();
 			notificationTimer({
 				content: "Wrong username or password",
 				status: "error",

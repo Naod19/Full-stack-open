@@ -27,14 +27,19 @@ const Blog = ({ blog, user, handleLikeUpdate, onDelete }) => {
 
 	return (
 		<div style={blogStyle}>
-			<span>
+			<span className="visible-section">
 				{blog.title} {blog.author}{" "}
-				<button type="button" onClick={toggleVisibility}>
+				<button
+					className="show-hide-btn"
+					type="button"
+					onClick={toggleVisibility}
+				>
 					{visible ? "hide" : "view"}
 				</button>
 			</span>
 			{visible && (
 				<div
+					className="invisible-section"
 					style={{
 						display: "flex",
 						flexDirection: "column",
