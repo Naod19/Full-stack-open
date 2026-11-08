@@ -3,7 +3,7 @@ const Note = ({ note, toggleImportance }) => {
 
 	return (
 		<li className="note">
-			{note.content}
+			Your awesome note: {note.content}
 			<button type="button" onClick={() => toggleImportance(note.id)}>
 				{label}
 			</button>
