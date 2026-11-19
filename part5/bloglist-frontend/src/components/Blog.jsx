@@ -28,7 +28,7 @@ const Blog = ({ blog, user, handleLikeUpdate, onDelete }) => {
 	return (
 		<div style={blogStyle}>
 			<span className="visible-section">
-				{blog.title} {blog.author}{" "}
+				{blog.title} - {blog.author}{" "}
 				<button
 					className="show-hide-btn"
 					type="button"
