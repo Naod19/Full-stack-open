@@ -22,7 +22,7 @@ const NoteForm = ({ createNote }) => {
 					onChange={(e) => setNewNote(e.target.value)}
 					placeholder="write note content here"
 				/>
-				<input type="text" value="" onChange="" />
+				{/* <input type="text" value="" onChange="" />*/}
 				<button type="submit">Save</button>
 			</form>
 		</div>
