@@ -1,7 +1,5 @@
-const jwt = require("jsonwebtoken");
 const blogRouter = require("express").Router();
 const Blog = require("../models/blog");
-const User = require("../models/user");
 const { userExtractor } = require("../utils/middleware");
 
 blogRouter.get("/", async (req, res) => {
@@ -25,17 +23,18 @@ blogRouter.post("/", userExtractor, async (req, res) => {
 
 blogRouter.put("/:id", async (req, res) => {
 	const id = req.params.id;
-	const { likes } = req.body;
 
-	const blogToUpdate = await Blog.findById(id).populate("user", "-blogs");
+	const updatedBlog = await Blog.findByIdAndUpdate(
+		id,
+		{
+			$inc: { likes: 1 },
+		},
+		{ returnDocument: "after" },
+	).populate("user", "-blogs");
 
-	if (!blogToUpdate) {
+	if (!updatedBlog) {
 		return res.status(404).json({ message: "Blog was not found" });
 	}
-
-	blogToUpdate.likes = likes;
-
-	const updatedBlog = await blogToUpdate.save();
 	res.json(updatedBlog);
 });
 

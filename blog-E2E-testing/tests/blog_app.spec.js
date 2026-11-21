@@ -115,5 +115,62 @@ describe("Blog app", () => {
 				firstBlog.getByRole("button", { name: "remove" }),
 			).toHaveCount(0);
 		});
+		test.only("Blogs are arranged in descending according to their likes", async ({
+			page,
+			request,
+		}) => {
+			const blogs = [
+				{
+					title: "Second Blog",
+					author: "Author 2",
+					url: "http://blogs.com",
+				},
+				{
+					title: "Third Blog",
+					author: "Author 3",
+					url: "http://blogs.com",
+				},
+			];
+
+			await createBlog(page, blogs[0]);
+			await createBlog(page, blogs[1]);
+
+			const firstBlog = page
+				.locator(".blog")
+				.filter({ hasText: "Blog from playwright" });
+			const secondBlog = page
+				.locator(".blog")
+				.filter({ hasText: "Second Blog" });
+			const thirdBlog = page
+				.locator(".blog")
+				.filter({ hasText: "Third Blog" });
+
+			// first blog likes(5)
+			await firstBlog.getByRole("button", { name: "view" }).click();
+			for (let i = 0; i < 5; i++) {
+				await firstBlog.getByRole("button", { name: "Like" }).click();
+				await expect(page.getByText(`likes: ${i + 1}`)).toBeVisible();
+			}
+
+			// second blog likes(8)
+			await secondBlog.getByRole("button", { name: "view" }).click();
+			for (let i = 0; i < 8; i++) {
+				await secondBlog.getByRole("button", { name: "Like" }).click();
+				await expect(page.getByText(`likes: ${i + 1}`)).toBeVisible();
+			}
+
+			// third blog likes(3)
+			await thirdBlog.getByRole("button", { name: "view" }).click();
+			for (let i = 0; i < 3; i++) {
+				await thirdBlog.getByRole("button", { name: "Like" }).click();
+				await expect(page.getByText(`likes: ${i + 1}`)).toBeVisible();
+			}
+
+			await expect(page.locator(".visible-section")).toHaveText([
+				/Second Blog - Author 2/,
+				/Blog from playwright - naod/,
+				/Third Blog - Author 3/,
+			]);
+		});
 	});
 });

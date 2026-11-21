@@ -94,12 +94,8 @@ const App = () => {
 
 	const handleLikeUpdate = async (blogId) => {
 		const blogToUpdate = blogs.find((blog) => blog.id === blogId);
-		const updatedBlog = { likes: blogToUpdate.likes + 1 };
 		try {
-			const returnedBlog = await blogService.updateBlog(
-				blogId,
-				updatedBlog,
-			);
+			const returnedBlog = await blogService.updateBlog(blogId);
 			if (returnedBlog) {
 				setBlogs((prev) =>
 					prev.map((blog) =>
