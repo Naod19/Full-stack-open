@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { Link, Route, Routes, useNavigate } from "react-router-dom";
 import Blog from "./components/Blog";
+import BlogList from "./components/BlogList";
 import CreateBlog from "./components/CreateBlog";
 import LoginForm from "./components/LoginForm";
 import Notification from "./components/Notification";
@@ -11,9 +13,10 @@ const App = () => {
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
 	const [user, setUser] = useState(null);
-	const [notification, setNotification] = useState("");
+	const [notification, setNotification] = useState(null);
 
 	const blogFormRef = useRef();
+	const navigate = useNavigate();
 
 	useEffect(() => {
 		const fetchBlogs = async () => {
@@ -40,41 +43,18 @@ const App = () => {
 		}, 3000);
 	};
 
-	const handleLogin = async (e) => {
-		e.preventDefault();
-		try {
-			const user = await loginService.login({ username, password });
-			localStorage.setItem("userLoggedIn", JSON.stringify(user));
-			blogService.setToken(user.token);
-			setUser(user);
-			setUsername("");
-			setPassword("");
-		} catch (error) {
-			notificationTimer({
-				content: "Wrong username or password",
-				status: "error",
-			});
-			console.error(error.response.data);
-		}
-	};
-
-	const handleLogout = () => {
-		localStorage.removeItem("userLoggedIn");
-		setUser(null);
-		blogService.setToken(null);
-	};
-
 	const handleCreateBlog = async (newBlog) => {
 		try {
 			const createdBlog = await blogService.createBlog(newBlog);
 
 			if (createdBlog) {
-				blogFormRef.current.toggleVisibility();
+				// blogFormRef.current.toggleVisibility();
 				setBlogs((prev) => [...prev, createdBlog]);
 				notificationTimer({
 					content: `A new blog ${createdBlog.title} by ${createdBlog.author} added`,
 					status: "success",
 				});
+				navigate("/");
 			}
 		} catch (error) {
 			if (error?.response?.data?.error === "Token exipred") {
@@ -85,14 +65,21 @@ const App = () => {
 			}
 
 			notificationTimer({
-				content: `${error?.response?.data?.error}`,
+				content: `${error?.response?.data.error}`,
 				status: "error",
 			});
-			console.error(error.response.data);
+			console.error(error?.response.data);
 		}
 	};
 
 	const handleLikeUpdate = async (blogId) => {
+		if (!user) {
+			notificationTimer({
+				content: "Only logged in users can like a post",
+				status: "error",
+			});
+			return;
+		}
 		const blogToUpdate = blogs.find((blog) => blog.id === blogId);
 		try {
 			const returnedBlog = await blogService.updateBlog(blogId);
@@ -121,49 +108,100 @@ const App = () => {
 		if (confirmation) {
 			await blogService.deleteBlog(blogId);
 			setBlogs(blogs.filter((blog) => blog.id !== blogId));
+			navigate("/");
 		}
 	};
 
-	const blogsSorted = [...blogs].sort((a, b) => b.likes - a.likes);
+	const handleLogin = async (e) => {
+		e.preventDefault();
+		try {
+			const user = await loginService.login({ username, password });
+			localStorage.setItem("userLoggedIn", JSON.stringify(user));
+			blogService.setToken(user.token);
+			setUser(user);
+			navigate("/");
+			setUsername("");
+			setPassword("");
+		} catch (error) {
+			notificationTimer({
+				content: "Wrong username or password",
+				status: "error",
+			});
+			console.error(error.response.data);
+		}
+	};
+
+	const handleLogout = () => {
+		localStorage.removeItem("userLoggedIn");
+		setUser(null);
+		blogService.setToken(null);
+	};
 
 	return (
-		<div>
-			<h1>Blogs</h1>
-			{notification && <Notification message={notification} />}
-			{!user ? (
-				<LoginForm
-					onSubmit={handleLogin}
-					usernameValue={username}
-					onUsernameChange={setUsername}
-					passwordValue={password}
-					onPasswordChange={setPassword}
-				/>
-			) : (
-				<>
-					<div>
-						<span>{user.name} is logged in</span>
-						<button type="button" onClick={handleLogout}>
-							logout
+		<>
+			<div>
+				<Link to="/" style={{ padding: 5 }}>
+					Blogs
+				</Link>
+				{user ? (
+					<>
+						<Link style={{ padding: 5 }} to="/create">
+							New Blog
+						</Link>
+						<button
+							style={{ marginLeft: 5 }}
+							type="button"
+							onClick={handleLogout}
+						>
+							Logout
 						</button>
-					</div>
-					<br />
-					<CreateBlog
-						ref={blogFormRef}
-						createBlog={handleCreateBlog}
+					</>
+				) : (
+					<Link to="/login" style={{ padding: 5 }}>
+						Login
+					</Link>
+				)}
+			</div>
+			<div>
+				{notification && <Notification message={notification} />}
+				<Routes>
+					<Route path="/" element={<BlogList blogs={blogs} />} />
+					<Route
+						path="/login"
+						element={
+							<LoginForm
+								onSubmit={handleLogin}
+								usernameValue={username}
+								onUsernameChange={setUsername}
+								passwordValue={password}
+								onPasswordChange={setPassword}
+							/>
+						}
 					/>
-					<br />
-					{blogsSorted.map((blog) => (
-						<Blog
-							key={blog.id}
-							blog={blog}
-							user={user}
-							handleLikeUpdate={handleLikeUpdate}
-							onDelete={handleDeleteBlog}
-						/>
-					))}
-				</>
-			)}
-		</div>
+					<Route
+						path="/blogs/:id"
+						element={
+							<Blog
+								blogs={blogs}
+								user={user}
+								handleLikeUpdate={handleLikeUpdate}
+								onDelete={handleDeleteBlog}
+							/>
+						}
+					/>
+					<Route
+						path="/create"
+						element={
+							<CreateBlog
+								createBlog={handleCreateBlog}
+								user={user}
+								notificationTimer={notificationTimer}
+							/>
+						}
+					/>
+				</Routes>
+			</div>
+		</>
 	);
 };
 
