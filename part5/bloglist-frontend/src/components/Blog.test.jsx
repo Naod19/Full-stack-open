@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect } from "vitest";
+import { expect, test } from "vitest";
 import Blog from "./Blog";
 
 const blog = {
@@ -11,34 +11,41 @@ const blog = {
 	likes: 10,
 	user: {
 		username: "naod",
+		id: "111",
 	},
 };
 
 const blogUser = { userId: "1" };
 
 describe("Blog component displays", () => {
-	test("title and author by default", () => {
-		const { container } = render(<Blog blog={blog} />);
-		const visibleElement = container.querySelector(".visible-section");
+	test("blog information and number of likes to unauthenticated user but buttons are not displayed", () => {
+		render(<Blog blog={blog} />);
 
-		expect(visibleElement).not.toBeNull();
-		expect(container).toHaveTextContent(blog.title);
-		expect(container).toHaveTextContent(blog.author);
-		expect(container).not.toHaveTextContent(blog.url);
-		expect(container).not.toHaveTextContent(blog.likes);
+		const likeBtn = screen.queryByRole("button", { name: "Like" });
+		const deleteBtn = screen.queryByRole("button", { name: "remove" });
+
+		expect(screen.getByText("Hello world")).toBeDefined();
+		expect(screen.getByText("likes: 10")).toBeDefined();
+		expect(likeBtn).toBeNull();
+		expect(deleteBtn).toBeNull();
 	});
 
-	test("number of likes and url when the button controlling the shown details is clicked", async () => {
-		const { container } = render(<Blog blog={blog} user={blogUser} />);
-		const showButton = container.querySelector(".show-hide-btn");
-		const user = userEvent.setup();
+	test("the like button only to authenticated users who are not the blog creators", () => {
+		render(<Blog blog={blog} user={blogUser} />);
 
-		await user.click(showButton);
+		const likeBtn = screen.queryByRole("button", { name: "Like" });
+		const deleteBtn = screen.queryByRole("button", { name: "remove" });
 
-		expect(container).toHaveTextContent(blog.title);
-		expect(container).toHaveTextContent(blog.author);
-		expect(container).toHaveTextContent(blog.likes);
-		expect(container).toHaveTextContent(blog.url);
+		expect(likeBtn).not.toBeNull();
+		expect(deleteBtn).toBeNull();
+	});
+
+	test("the delete button to the authenticated blog creator", () => {
+		const blogCreatot = { userId: "111" };
+		render(<Blog blog={blog} user={blogCreatot} />);
+
+		const deleteBtn = screen.queryByRole("button", { name: "remove" });
+		expect(deleteBtn).not.toBeNull();
 	});
 });
 
@@ -46,13 +53,8 @@ test("The recieved event handler prop of the component is called twice if the li
 	const likeHandler = vi.fn();
 	const user = userEvent.setup();
 
-	const { container } = render(
-		<Blog blog={blog} user={blogUser} handleLikeUpdate={likeHandler} />,
-	);
-	const showButton = container.querySelector(".show-hide-btn");
-	await user.click(showButton);
-
-	const likeButton = screen.getByText("Like");
+	render(<Blog blog={blog} user={blogUser} handleLikeUpdate={likeHandler} />);
+	const likeButton = screen.queryByRole("button", { name: "Like" });
 
 	await user.click(likeButton);
 	await user.click(likeButton);

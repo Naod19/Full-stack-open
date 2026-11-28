@@ -1,5 +1,3 @@
-import { useMatch } from "react-router-dom";
-
 const btnStyle = {
 	width: "fit-content",
 	backgroundColor: "red",
@@ -16,16 +14,12 @@ const blogStyle = {
 	gap: 5,
 };
 
-const Blog = ({ blogs, user, handleLikeUpdate, onDelete }) => {
+const Blog = ({ blog, user, handleLikeUpdate, onDelete }) => {
 	// const [visible, setVisible] = useState(false);
 
 	// const toggleVisibility = () => {
 	// 	setVisible((prev) => !prev);
 	// };
-	const urlMatch = useMatch("/blogs/:id");
-
-	const blog =
-		urlMatch && blogs.find((blog) => blog.id === urlMatch.params.id);
 
 	if (!blog) {
 		return null;
@@ -46,12 +40,17 @@ const Blog = ({ blogs, user, handleLikeUpdate, onDelete }) => {
 			<a href={blog.url}>{blog.url}</a>
 			<span>
 				likes: {blog.likes}{" "}
-				<button type="button" onClick={() => handleLikeUpdate(blog.id)}>
-					Like
-				</button>
+				{user && (
+					<button
+						type="button"
+						onClick={() => handleLikeUpdate(blog.id)}
+					>
+						Like
+					</button>
+				)}
 			</span>
 			<span>Added by {blog.user.username}</span>
-			{user?.userId === blog.user.id && (
+			{user && user.userId === blog.user.id && (
 				<button
 					style={btnStyle}
 					type="button"

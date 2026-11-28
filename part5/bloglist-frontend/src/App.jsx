@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Route, Routes, useNavigate } from "react-router-dom";
+import { Link, Route, Routes, useMatch, useNavigate } from "react-router-dom";
 import Blog from "./components/Blog";
 import BlogList from "./components/BlogList";
 import CreateBlog from "./components/CreateBlog";
@@ -73,13 +73,6 @@ const App = () => {
 	};
 
 	const handleLikeUpdate = async (blogId) => {
-		if (!user) {
-			notificationTimer({
-				content: "Only logged in users can like a post",
-				status: "error",
-			});
-			return;
-		}
 		const blogToUpdate = blogs.find((blog) => blog.id === blogId);
 		try {
 			const returnedBlog = await blogService.updateBlog(blogId);
@@ -122,6 +115,10 @@ const App = () => {
 			navigate("/");
 			setUsername("");
 			setPassword("");
+			notificationTimer({
+				content: `${user.username} is logged in`,
+				status: "success",
+			});
 		} catch (error) {
 			notificationTimer({
 				content: "Wrong username or password",
@@ -136,6 +133,11 @@ const App = () => {
 		setUser(null);
 		blogService.setToken(null);
 	};
+
+	const urlMatch = useMatch("/blogs/:id");
+
+	const blog =
+		urlMatch && blogs.find((blog) => blog.id === urlMatch.params.id);
 
 	return (
 		<>
@@ -182,7 +184,7 @@ const App = () => {
 						path="/blogs/:id"
 						element={
 							<Blog
-								blogs={blogs}
+								blog={blog}
 								user={user}
 								handleLikeUpdate={handleLikeUpdate}
 								onDelete={handleDeleteBlog}
