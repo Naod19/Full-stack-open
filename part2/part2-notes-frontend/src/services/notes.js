@@ -11,11 +11,11 @@ const getAll = () => {
 	return request.then((response) => response.data);
 };
 
-const create = async (newObject) => {
-	const response = await axios.post(baseUrl, newObject, {
+const create = (newObject) => {
+	const request = axios.post(baseUrl, newObject, {
 		headers: { Authorization: token },
 	});
-	return response.data;
+	return request.then((response) => response.data);
 };
 
 const update = (id, newObject) => {
@@ -23,4 +23,8 @@ const update = (id, newObject) => {
 	return request.then((response) => response.data);
 };
 
-export default { getAll, create, update, setToken };
+const remove = (id) => {
+	return axios.delete(`${baseUrl}/${id}`);
+};
+
+export default { getAll, create, update, remove, setToken };

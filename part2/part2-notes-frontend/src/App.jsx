@@ -1,50 +1,41 @@
-import { useEffect, useRef, useState } from "react";
-import Footer from "./components/Footer";
-import LoginForm from "./components/LoginForm.jsx";
-import Note from "./components/Note";
+import { AppBar, Button, Container, Toolbar } from "@mui/material";
+import { useEffect, useState } from "react";
+import { Link, Route, Routes, useMatch } from "react-router-dom";
+import Footer from "./components/Footer.jsx";
+import Homepage from "./components/Homepage.jsx";
+import Note from "./components/Note.jsx";
 import NoteForm from "./components/NoteForm.jsx";
-import Notification from "./components/Notification";
-import Togglable from "./components/Togglable.jsx";
-import loginService from "./services/login.js";
+import NoteList from "./components/NoteList.jsx";
+import Notification from "./components/Notification.jsx";
 import noteService from "./services/notes";
 
 const App = () => {
 	const [notes, setNotes] = useState([]);
-	const [showAll, setShowAll] = useState(true);
-	const [errorMessage, setErrorMessage] = useState(null);
-	const [user, setUser] = useState(null);
-
-	const noteFormRef = useRef();
+	const [notification, setNotification] = useState(null);
 
 	useEffect(() => {
-		const fecthAllNotes = async () => {
-			const notes = await noteService.getAll();
-			setNotes(notes);
-		};
-		fecthAllNotes();
+		noteService.getAll().then((initialNotes) => {
+			setNotes(initialNotes);
+		});
 	}, []);
 
-	useEffect(() => {
-		const loggedUserJSON = window.localStorage.getItem("loggedNoteappUser");
+	const addNote = (noteObject) => {
+		noteService.create(noteObject).then((returnedNote) => {
+			setNotes(notes.concat(returnedNote));
+			setNotification({
+				text: `Note ${returnedNote.content} added`,
+				type: "success",
+			});
+			setTimeout(() => {
+				setNotification(null);
+			}, 3000);
+		});
+	};
 
-		if (loggedUserJSON) {
-			const user = JSON.parse(loggedUserJSON);
-			setUser(user);
-			noteService.setToken(user.token);
-		}
-	}, []);
-
-	const addNote = async (noteObject) => {
-		noteFormRef.current.toggleVisibility();
-		try {
-			const savedNote = await noteService.create(noteObject);
-			if (savedNote) {
-				setNotes([...notes, savedNote]);
-			}
-		} catch (error) {
-			console.log(error.response.data);
-			setErrorMessage(error.response.data.error);
-		}
+	const deleteNote = (id) => {
+		noteService.remove(id).then(() => {
+			setNotes(notes.filter((n) => n.id !== id));
+		});
 	};
 
 	const toggleImportanceOf = async (id) => {
@@ -59,79 +50,73 @@ const App = () => {
 				);
 			}
 		} catch (error) {
-			setErrorMessage(
-				`the note '${note.content}' was already deleted from the server`,
-			);
-			setTimeout(() => {
-				setErrorMessage(null);
-			}, 5000);
+			// setErrorMessage(
+			// 	`the note '${note.content}' was already deleted from the server`,
+			// );
+			// setTimeout(() => {
+			// 	setErrorMessage(null);
+			// }, 5000);
 			setNotes(notes.filter((n) => n.id !== id));
 			console.log(error);
 		}
 	};
 
-	const handleLogin = async (credentials) => {
-		try {
-			const user = await loginService.login(credentials);
-
-			window.localStorage.setItem(
-				"loggedNoteappUser",
-				JSON.stringify(user),
-			);
-
-			noteService.setToken(user.token);
-			setUser(user);
-		} catch (error) {
-			console.log(error.response.data);
-			setErrorMessage(error.response.data.error);
-			setTimeout(() => {
-				setErrorMessage(null);
-			}, 5000);
-		}
+	const padding = {
+		padding: 5,
 	};
 
-	const loginForm = () => {
-		return (
-			<div>
-				<Togglable buttonLabel="log in">
-					<LoginForm login={handleLogin} />
-				</Togglable>
-			</div>
-		);
-	};
+	const match = useMatch("/notes/:id");
+	const note = match ? notes.find((n) => n.id === match.params.id) : null;
 
-	const noteToShow = showAll ? notes : notes.filter((note) => note.important);
+	const style = { "&:hover": { bgcolor: "rgba(255,255,255,0.3)" } };
 
 	return (
-		<div>
-			<h1>Notes</h1>
-			<Notification message={errorMessage} />
-			{!user && loginForm()}
-			{user && (
-				<div>
-					<p>{user.name} logged in</p>
-					<Togglable buttonLabel="new note" ref={noteFormRef}>
-						<NoteForm createNote={addNote} />
-					</Togglable>
-				</div>
-			)}
+		<Container>
+			<AppBar position="static">
+				<Toolbar>
+					<Button color="inherit" component={Link} to="/" sx={style}>
+						Home
+					</Button>
+					<Button
+						color="inherit"
+						component={Link}
+						to="/notes"
+						sx={style}
+					>
+						Notes
+					</Button>
+					<Button
+						color="inherit"
+						component={Link}
+						to="/create"
+						sx={style}
+					>
+						New note
+					</Button>
+				</Toolbar>
+			</AppBar>
+			<Notification notification={notification} />
 
-			<div>
-				<button type="button" onClick={() => setShowAll(!showAll)}>
-					Show {showAll ? "important" : "all"}
-				</button>
-			</div>
-			<ul>
-				{noteToShow.map((note) => (
-					<Note
-						key={note.id}
-						note={note}
-						toggleImportance={toggleImportanceOf}
-					/>
-				))}
-			</ul>
+			<Routes>
+				<Route path="/" element={<Homepage />} />
+				<Route path="/notes" element={<NoteList notes={notes} />} />
+				<Route
+					path="/notes/:id"
+					element={
+						<Note
+							note={note}
+							toggleImportance={toggleImportanceOf}
+							deleteNote={deleteNote}
+						/>
+					}
+				/>
+				<Route
+					path="/create"
+					element={<NoteForm createNote={addNote} />}
+				/>
+			</Routes>
 			<Footer />
-		</div>
+		</Container>
 	);
 };
 
