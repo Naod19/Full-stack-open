@@ -25,7 +25,7 @@ describe("Blog component displays", () => {
 		const deleteBtn = screen.queryByRole("button", { name: "remove" });
 
 		expect(screen.getByText("Hello world")).toBeDefined();
-		expect(screen.getByText("likes: 10")).toBeDefined();
+		expect(screen.getByText("10 likes")).toBeDefined();
 		expect(likeBtn).toBeNull();
 		expect(deleteBtn).toBeNull();
 	});

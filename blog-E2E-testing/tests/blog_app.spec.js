@@ -33,8 +33,7 @@ describe("Blog app", () => {
 	describe("Login", () => {
 		test("succeeds with correct credentials", async ({ page }) => {
 			await login(page, "naod", "00000");
-			const notificationDiv = page.locator(".notification");
-			await expect(notificationDiv).toHaveText("naod is logged in");
+			await expect(page.getByText("naod is logged in")).toBeVisible();
 			await expect(
 				page.getByRole("heading", { name: "Blogs" }),
 			).toBeVisible();
@@ -45,12 +44,14 @@ describe("Blog app", () => {
 		test("fails with wrong credentials", async ({ page }) => {
 			await login(page, "naod", "wrong");
 
-			const notificationDiv = page.locator(".notification");
-			await expect(notificationDiv).toHaveText(
-				"Wrong username or password",
-			);
-			await expect(notificationDiv).toHaveCSS("border-style", "solid");
-			await expect(notificationDiv).toHaveCSS("color", "rgb(255, 0, 0)");
+			await expect(
+				page.getByText("wrong username or password"),
+			).toBeVisible();
+			await expect(
+				page.getByRole("heading", { name: "Blogs" }),
+			).not.toBeVisible();
+			await expect(page.getByLabel("username")).toBeVisible();
+			await expect(page.getByLabel("password")).toBeVisible();
 		});
 	});
 
@@ -78,7 +79,7 @@ describe("Blog app", () => {
 				.click();
 			await page.getByRole("button", { name: "Like" }).click();
 
-			await expect(page.getByText("likes: 1")).toBeVisible();
+			await expect(page.getByText("1 like")).toBeVisible();
 		});
 
 		test("a blog can be deleted by the user who created it", async ({
@@ -112,7 +113,7 @@ describe("Blog app", () => {
 				.click();
 
 			await expect(
-				page.getByRole("heading", "Blog from playwright by naod"),
+				page.getByText("Blog from playwright by naod"),
 			).toBeVisible();
 
 			await expect(
@@ -127,7 +128,7 @@ describe("Blog app", () => {
 				.click();
 
 			await expect(
-				page.getByRole("heading", "Blog by the second user by 2nd"),
+				page.getByText("Blog by the second user by 2nd"),
 			).toBeVisible();
 
 			await expect(

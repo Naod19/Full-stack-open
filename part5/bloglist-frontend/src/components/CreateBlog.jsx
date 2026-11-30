@@ -1,9 +1,22 @@
+import { Button, TextField } from "@mui/material";
 import { useState } from "react";
 
 const emptyBlog = {
 	title: "",
 	author: "",
 	url: "",
+};
+
+const formStyle = {
+	display: "flex",
+	flexDirection: "column",
+	width: "400px",
+	gap: 10,
+};
+
+const inputStyle = {
+	height: "auto",
+	width: "100%",
 };
 
 const CreateBlog = ({ user, createBlog, notificationTimer }) => {
@@ -35,43 +48,45 @@ const CreateBlog = ({ user, createBlog, notificationTimer }) => {
 	};
 
 	return (
-		<form onSubmit={handleCreateBlog}>
-			<h4>Create new</h4>
+		<form onSubmit={handleCreateBlog} style={formStyle}>
+			<h2>Create new</h2>
 			<div>
-				<label>
-					Title
-					<input
-						name="title"
-						type="text"
-						value={newBlog.title}
-						onChange={handleBlogChange}
-					/>
-				</label>
+				<TextField
+					sx={inputStyle}
+					label="Title"
+					size="small"
+					name="title"
+					type="text"
+					value={newBlog.title}
+					onChange={handleBlogChange}
+				/>
 			</div>
 			<div>
-				<label>
-					Author
-					<input
-						name="author"
-						type="text"
-						value={newBlog.author}
-						onChange={handleBlogChange}
-					/>
-				</label>
+				<TextField
+					sx={inputStyle}
+					label="Author"
+					size="small"
+					name="author"
+					type="text"
+					value={newBlog.author}
+					onChange={handleBlogChange}
+				/>
 			</div>
 			<div>
-				<label>
-					Url
-					<input
-						name="url"
-						type="text"
-						value={newBlog.url}
-						onChange={handleBlogChange}
-					/>
-				</label>
+				<TextField
+					sx={inputStyle}
+					label="Url"
+					size="small"
+					name="url"
+					type="text"
+					value={newBlog.url}
+					onChange={handleBlogChange}
+				/>
 			</div>
 			<br />
-			<button type="submit">Create</button>
+			<Button variant="contained" type="submit">
+				Create
+			</Button>
 		</form>
 	);
 };

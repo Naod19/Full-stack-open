@@ -1,17 +1,9 @@
-const btnStyle = {
-	width: "fit-content",
-	backgroundColor: "red",
-	color: "white",
-	border: "none",
-	borderRadius: 5,
-	padding: "5px 10px",
-};
+import { Button, Card, CardContent, CardHeader } from "@mui/material";
 
 const blogStyle = {
 	display: "flex",
 	flexDirection: "column",
-	padding: 10,
-	gap: 5,
+	marginTop: "15px",
 };
 
 const Blog = ({ blog, user, handleLikeUpdate, onDelete }) => {
@@ -26,40 +18,55 @@ const Blog = ({ blog, user, handleLikeUpdate, onDelete }) => {
 	}
 
 	return (
-		<div style={blogStyle} className="blog">
-			<h2 className="visible-section">
-				{blog.title}
-				{/* <button
-					className="show-hide-btn"
-					type="button"
-					onClick={toggleVisibility}
+		<Card sx={blogStyle} className="blog">
+			<CardHeader title={blog.title} sx={{ padding: "16px 0 0 16px" }} />
+			<CardContent
+				sx={{
+					display: "flex",
+					gap: "5px",
+					flexDirection: "column",
+					color: "rgba(0,0,0, 0.6)",
+					padding: "10px 16px 16px 16px",
+				}}
+			>
+				<span>by {blog.author}</span>
+				<a href={blog.url}>{blog.url}</a>
+
+				<span>Added by {blog.user.username}</span>
+				<div
+					style={{
+						display: "flex",
+						alignItems: "center",
+						gap: 10,
+						color: "rgba(0,0,0)",
+						marginTop: 5,
+					}}
 				>
-					{visible ? "hide" : "view"}
-				</button>*/}
-			</h2>
-			<a href={blog.url}>{blog.url}</a>
-			<span>
-				likes: {blog.likes}{" "}
-				{user && (
-					<button
-						type="button"
-						onClick={() => handleLikeUpdate(blog.id)}
-					>
-						Like
-					</button>
-				)}
-			</span>
-			<span>Added by {blog.user.username}</span>
-			{user && user.userId === blog.user.id && (
-				<button
-					style={btnStyle}
-					type="button"
-					onClick={() => onDelete(blog.id)}
-				>
-					remove
-				</button>
-			)}
-		</div>
+					<span>
+						{blog.likes} {blog.likes === 1 ? "like" : "likes"}
+					</span>
+					{user && (
+						<Button
+							variant="outlined"
+							type="button"
+							onClick={() => handleLikeUpdate(blog.id)}
+						>
+							Like
+						</Button>
+					)}
+					{user && user.userId === blog.user.id && (
+						<Button
+							color="error"
+							variant="outlined"
+							type="button"
+							onClick={() => onDelete(blog.id)}
+						>
+							remove
+						</Button>
+					)}
+				</div>
+			</CardContent>
+		</Card>
 	);
 };
 

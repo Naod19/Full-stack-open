@@ -1,3 +1,4 @@
+import { AppBar, Button, Container } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useMatch, useNavigate } from "react-router-dom";
 import Blog from "./components/Blog";
@@ -7,6 +8,15 @@ import LoginForm from "./components/LoginForm";
 import Notification from "./components/Notification";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
+
+const navStyle = {
+	display: "flex",
+	flexDirection: "row",
+	alignItems: "center",
+	justifyContent: "space-between",
+	paddingLeft: 3,
+	paddingRight: 3,
+};
 
 const App = () => {
 	const [blogs, setBlogs] = useState([]);
@@ -51,7 +61,7 @@ const App = () => {
 				// blogFormRef.current.toggleVisibility();
 				setBlogs((prev) => [...prev, createdBlog]);
 				notificationTimer({
-					content: `A new blog ${createdBlog.title} by ${createdBlog.author} added`,
+					content: `A new blog '${createdBlog.title}' by ${createdBlog.author} added`,
 					status: "success",
 				});
 				navigate("/");
@@ -140,30 +150,39 @@ const App = () => {
 		urlMatch && blogs.find((blog) => blog.id === urlMatch.params.id);
 
 	return (
-		<>
-			<div>
-				<Link to="/" style={{ padding: 5 }}>
-					Blogs
-				</Link>
-				{user ? (
-					<>
-						<Link style={{ padding: 5 }} to="/create">
-							New Blog
-						</Link>
-						<button
-							style={{ marginLeft: 5 }}
-							type="button"
-							onClick={handleLogout}
-						>
-							Logout
-						</button>
-					</>
-				) : (
-					<Link to="/login" style={{ padding: 5 }}>
-						Login
-					</Link>
-				)}
-			</div>
+		<Container>
+			<AppBar position="static" sx={navStyle}>
+				<div>
+					<h3>Blog App</h3>
+				</div>
+				<div>
+					<Button color="inherit" component={Link} to="/">
+						Blogs
+					</Button>
+					{user ? (
+						<>
+							<Button
+								color="inherit"
+								component={Link}
+								to="/create"
+							>
+								New Blog
+							</Button>
+							<Button
+								color="inherit"
+								type="button"
+								onClick={handleLogout}
+							>
+								Logout
+							</Button>
+						</>
+					) : (
+						<Button color="inherit" component={Link} to="/login">
+							Login
+						</Button>
+					)}
+				</div>
+			</AppBar>
 			<div>
 				{notification && <Notification message={notification} />}
 				<Routes>
@@ -203,7 +222,7 @@ const App = () => {
 					/>
 				</Routes>
 			</div>
-		</>
+		</Container>
 	);
 };
 

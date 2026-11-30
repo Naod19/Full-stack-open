@@ -4,7 +4,7 @@ const BlogList = ({ blogs }) => {
 	const blogsSorted = [...blogs].sort((a, b) => b.likes - a.likes);
 	return (
 		<div>
-			<h1>Blogs</h1>
+			{blogs.length === 0 ? <h1>No Blogs to display</h1> : <h1>Blogs</h1>}
 			<ul>
 				{blogsSorted.map((blog) => (
 					<li key={blog.id}>

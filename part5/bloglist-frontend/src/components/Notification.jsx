@@ -1,8 +1,10 @@
+import { Alert } from "@mui/material";
+
 const Notification = ({ message }) => {
 	return (
-		<div className={`notification ${message.status}`}>
-			<p>{message.content}</p>
-		</div>
+		<Alert sx={{ marginBottom: 2, marginTop: 2 }} severity={message.status}>
+			{message.content}
+		</Alert>
 	);
 };
 
